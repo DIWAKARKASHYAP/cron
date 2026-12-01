@@ -1,17 +1,31 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import config from '../global';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const DEFAULT_TIMEZONE = 'Asia/Kolkata';
+const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+const COMMON_TIMEZONES = [
+  'Asia/Kolkata',
+  'UTC',
+  'America/New_York',
+  'America/Chicago',
+  'America/Los_Angeles',
+  'Europe/London',
+  'Europe/Berlin',
+  'Asia/Dubai',
+  'Asia/Singapore',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+];
 
 function getEmptyFormState() {
   return {
     name: '',
     url: '',
-    method: config.httpMethods[0],
+    method: HTTP_METHODS[0],
     time: '09:00',
-    timezone: config.defaultTimezone,
+    timezone: DEFAULT_TIMEZONE,
     headersText: '{}',
     bodyText: '',
     enabled: true,
@@ -41,9 +55,9 @@ export default function JobForm({ editingJob, onSave, onCancelEdit, isSubmitting
       setForm({
         name: editingJob.name || '',
         url: editingJob.url || '',
-        method: editingJob.method || config.httpMethods[0],
+        method: editingJob.method || HTTP_METHODS[0],
         time: editingJob.time || '09:00',
-        timezone: editingJob.timezone || config.defaultTimezone,
+        timezone: editingJob.timezone || DEFAULT_TIMEZONE,
         headersText: formatHeadersForInput(editingJob.headers),
         bodyText: formatBodyForInput(editingJob.body),
         enabled: Boolean(editingJob.enabled),
@@ -69,7 +83,7 @@ export default function JobForm({ editingJob, onSave, onCancelEdit, isSubmitting
     const trimmedName = form.name.trim();
     const trimmedUrl = form.url.trim();
     const trimmedTime = form.time.trim();
-    const trimmedTimezone = form.timezone.trim() || config.defaultTimezone;
+    const trimmedTimezone = form.timezone.trim() || DEFAULT_TIMEZONE;
 
     if (!trimmedName) {
       setValidationError('Job name is required.');
@@ -190,7 +204,7 @@ export default function JobForm({ editingJob, onSave, onCancelEdit, isSubmitting
               value={form.method}
               onChange={(e) => handleChange('method', e.target.value)}
             >
-              {config.httpMethods.map((method) => (
+              {HTTP_METHODS.map((method) => (
                 <option key={method} value={method}>
                   {method}
                 </option>
@@ -233,11 +247,11 @@ export default function JobForm({ editingJob, onSave, onCancelEdit, isSubmitting
               list="timezone-options"
               value={form.timezone}
               onChange={(e) => handleChange('timezone', e.target.value)}
-              placeholder={config.defaultTimezone}
+              placeholder={DEFAULT_TIMEZONE}
               required
             />
             <datalist id="timezone-options">
-              {config.commonTimezones.map((tz) => (
+              {COMMON_TIMEZONES.map((tz) => (
                 <option key={tz} value={tz} />
               ))}
             </datalist>

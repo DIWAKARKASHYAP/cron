@@ -1,7 +1,5 @@
 'use client';
 
-import config from '../global';
-
 function formatTimestamp(isoString) {
   if (!isoString) {
     return '-';
@@ -38,7 +36,7 @@ export default function LogTable({
     }
   }
   const jobOptions = Array.from(jobOptionsMap.entries());
-  const refreshSeconds = Math.round(config.logRefreshIntervalMs / 1000);
+  const refreshSeconds = 10;
 
   return (
     <section className="card">
