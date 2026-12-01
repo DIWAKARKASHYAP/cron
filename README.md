@@ -43,7 +43,7 @@ All configuration lives in `frontend/global.js` and `backend/global.js` without 
 
 ## Configuration
 
-- **`backend/global.js`**: `port` (`5000`), `corsOrigin` (`http://localhost:3000`), `dataFilePath`, `logFilePath`, `cronExpression` (`* * * * *`), `requestTimeoutMs` (`10000`), `maxLogs` (`1000`), and `defaultTimezone` (`Asia/Kolkata`).
+- **`backend/global.js`**: `port` (`5000`), `corsOrigins` (`http://localhost:3000`, `https://custom-cron-frontend.vercel.app`), `dataFilePath`, `logFilePath`, `cronExpression` (`* * * * *`), `requestTimeoutMs` (`10000`), `maxLogs` (`1000`), and `defaultTimezone` (`Asia/Kolkata`).
 - **`frontend/global.js`**: `backendUrl` (`http://localhost:5000`), API endpoint paths, `logRefreshIntervalMs` (`10000`), and `defaultTimezone` (`Asia/Kolkata`).
 
 ## Setup & Run Commands

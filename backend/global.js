@@ -2,7 +2,10 @@ const path = require('path');
 
 const config = {
   port: 5000,
-  corsOrigin: 'http://localhost:3000',
+  corsOrigins: [
+    'http://localhost:3000',
+    'https://custom-cron-frontend.vercel.app',
+  ],
   dataFilePath: path.join(__dirname, 'data.json'),
   logFilePath: path.join(__dirname, 'log.json'),
   cronExpression: '* * * * *',

@@ -8,10 +8,14 @@ const { startScheduler } = require('./scheduler/cronScheduler');
 
 const app = express();
 
+const allowedOrigins = new Set(
+  config.corsOrigins.map((origin) => origin.replace(/\/+$/, ''))
+);
+
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || origin === config.corsOrigin) {
+      if (!origin || allowedOrigins.has(origin.replace(/\/+$/, ''))) {
         return callback(null, true);
       }
       const corsError = new Error('Origin not allowed by CORS');

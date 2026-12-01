@@ -1,5 +1,5 @@
 const config = {
-  backendUrl: 'http://localhost:5000',
+  backendUrl: 'http://163.245.213.199:5000',
   endpoints: {
     jobs: '/api/jobs',
     jobById: (id) => `/api/jobs/${encodeURIComponent(id)}`,
