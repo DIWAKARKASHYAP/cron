@@ -1,5 +1,21 @@
 'use client';
 
+import { motion } from 'framer-motion';
+import { Activity, AlertCircle, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { LivePulseDot } from './ui/aceternity-effects';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+import { Switch } from './ui/switch';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+
 function formatTimestamp(isoString) {
   if (!isoString) {
     return '-';
@@ -39,127 +55,208 @@ export default function LogTable({
   const refreshSeconds = 10;
 
   return (
-    <section className="card">
-      <div className="card-header">
-        <div>
-          <h2>Execution & Activity Logs ({logs.length})</h2>
-          <p className="muted">
+    <Card>
+      <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-1">
+          <CardTitle className="text-xl">Execution & Activity Logs ({logs.length})</CardTitle>
+          <CardDescription>
             Newest entries first. Auto-refreshes every {refreshSeconds} seconds.
-          </p>
+          </CardDescription>
         </div>
 
-        <div className="log-toolbar">
-          <select
-            aria-label="Filter logs by job"
-            value={jobFilter}
-            onChange={(e) => onJobFilterChange(e.target.value)}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Select
+            value={jobFilter || '__all__'}
+            onValueChange={(value) => onJobFilterChange(value === '__all__' ? '' : value)}
           >
-            <option value="">All Jobs</option>
-            {jobOptions.map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger aria-label="Filter logs by job" className="w-[180px]">
+              <SelectValue placeholder="All Jobs" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All Jobs</SelectItem>
+              {jobOptions.map(([id, label]) => (
+                <SelectItem key={id} value={id}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-          <select
-            aria-label="Filter logs by status"
-            value={statusFilter}
-            onChange={(e) => onStatusFilterChange(e.target.value)}
+          <Select
+            value={statusFilter || '__all__'}
+            onValueChange={(value) => onStatusFilterChange(value === '__all__' ? '' : value)}
           >
-            <option value="">All Statuses</option>
-            <option value="success">Success</option>
-            <option value="failed">Failed</option>
-          </select>
+            <SelectTrigger aria-label="Filter logs by status" className="w-[145px]">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All Statuses</SelectItem>
+              <SelectItem value="success">Success</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <label className="checkbox-label compact-checkbox">
-            <input
-              type="checkbox"
+          <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/50 px-3 py-1.5 text-xs text-muted-foreground">
+            <LivePulseDot active={autoRefresh} />
+            <Switch
+              aria-label="Toggle log auto-refresh"
               checked={autoRefresh}
-              onChange={(e) => onToggleAutoRefresh(e.target.checked)}
+              onCheckedChange={onToggleAutoRefresh}
             />
-            <span>Auto-refresh ({refreshSeconds}s)</span>
-          </label>
+            <span>Auto ({refreshSeconds}s)</span>
+          </div>
 
-          <button type="button" className="btn btn-small btn-secondary" onClick={onRefresh}>
+          <Button type="button" variant="secondary" size="sm" onClick={onRefresh}>
+            <RefreshCw className="h-3.5 w-3.5" />
             Refresh
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
-            className="btn btn-small btn-danger"
+            variant="destructive"
+            size="sm"
             onClick={onClearLogs}
             disabled={isClearing}
           >
+            <Trash2 className="h-3.5 w-3.5" />
             {isClearing ? 'Clearing...' : 'Clear Logs'}
-          </button>
+          </Button>
         </div>
-      </div>
+      </CardHeader>
 
-      {error && (
-        <div className="alert alert-error" role="alert">
-          <span>{error}</span>
-          <button type="button" className="btn btn-small btn-secondary" onClick={onRefresh}>
-            Retry
-          </button>
-        </div>
-      )}
+      <CardContent>
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+              <span>{error}</span>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={onRefresh}>
+              Retry
+            </Button>
+          </div>
+        )}
 
-      {loading ? (
-        <div className="state-box">Loading logs...</div>
-      ) : logs.length === 0 ? (
-        <div className="state-box">
-          No logs match the current filter. Trigger a job or wait for a scheduled run.
-        </div>
-      ) : (
-        <div className="table-wrapper">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Event</th>
-                <th>Job</th>
-                <th>Status</th>
-                <th>HTTP</th>
-                <th>Duration</th>
-                <th>Response / Error</th>
-              </tr>
-            </thead>
-            <tbody>
+        {loading ? (
+          <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-14 text-muted-foreground">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <p className="text-sm">Loading execution logs...</p>
+          </div>
+        ) : logs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/30 py-14 text-center">
+            <Activity className="h-8 w-8 text-muted-foreground/70" />
+            <p className="text-sm font-medium text-foreground">No logs match the current filter</p>
+            <p className="text-xs text-muted-foreground">
+              Trigger a job manually or wait for the next scheduled run.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Timestamp</TableHead>
+                    <TableHead>Event</TableHead>
+                    <TableHead>Job</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>HTTP</TableHead>
+                    <TableHead>Duration</TableHead>
+                    <TableHead>Response / Error</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {logs.map((log, index) => (
+                    <motion.tr
+                      key={log.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, delay: Math.min(index * 0.02, 0.25) }}
+                      className="border-b border-border/50 transition-colors hover:bg-muted/30"
+                    >
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+                        {formatTimestamp(log.timestamp)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{log.event}</Badge>
+                      </TableCell>
+                      <TableCell className="font-medium text-foreground">
+                        {log.jobName || log.jobId}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={log.status === 'success' ? 'success' : 'destructive'}>
+                          {log.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap font-mono text-xs">
+                        {log.httpStatus ?? '-'}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                        {typeof log.durationMs === 'number' ? `${log.durationMs} ms` : '-'}
+                      </TableCell>
+                      <TableCell>
+                        <div className="space-y-1.5">
+                          {log.error && (
+                            <p className="text-xs font-semibold text-rose-300">{log.error}</p>
+                          )}
+                          {log.responsePreview ? (
+                            <pre className="max-h-28 max-w-[340px] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border/70 bg-background/80 p-2 font-mono text-[11px] text-slate-300">
+                              {log.responsePreview}
+                            </pre>
+                          ) : (
+                            !log.error && <span className="text-xs text-muted-foreground">-</span>
+                          )}
+                        </div>
+                      </TableCell>
+                    </motion.tr>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="space-y-3 md:hidden">
               {logs.map((log) => (
-                <tr key={log.id}>
-                  <td data-label="Timestamp" className="nowrap">
-                    {formatTimestamp(log.timestamp)}
-                  </td>
-                  <td data-label="Event">
-                    <span className="badge badge-neutral">{log.event}</span>
-                  </td>
-                  <td data-label="Job">
-                    <div className="job-name-cell">{log.jobName || log.jobId}</div>
-                  </td>
-                  <td data-label="Status">
-                    <span className={`badge badge-${log.status}`}>{log.status}</span>
-                  </td>
-                  <td data-label="HTTP" className="nowrap">
-                    {log.httpStatus ?? '-'}
-                  </td>
-                  <td data-label="Duration" className="nowrap">
-                    {typeof log.durationMs === 'number' ? `${log.durationMs} ms` : '-'}
-                  </td>
-                  <td data-label="Response / Error">
-                    {log.error && <div className="log-error">{log.error}</div>}
-                    {log.responsePreview ? (
-                      <pre className="log-preview">{log.responsePreview}</pre>
-                    ) : (
-                      !log.error && <span className="muted">-</span>
-                    )}
-                  </td>
-                </tr>
+                <div
+                  key={log.id}
+                  className="space-y-2.5 rounded-xl border border-border/70 bg-background/40 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-foreground">
+                      {log.jobName || log.jobId}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant="outline">{log.event}</Badge>
+                      <Badge variant={log.status === 'success' ? 'success' : 'destructive'}>
+                        {log.status}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>{formatTimestamp(log.timestamp)}</span>
+                    <span className="font-mono">
+                      HTTP {log.httpStatus ?? '-'} ·{' '}
+                      {typeof log.durationMs === 'number' ? `${log.durationMs} ms` : '-'}
+                    </span>
+                  </div>
+
+                  {log.error && <p className="text-xs font-semibold text-rose-300">{log.error}</p>}
+                  {log.responsePreview && (
+                    <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border/70 bg-background/80 p-2 font-mono text-[11px] text-slate-300">
+                      {log.responsePreview}
+                    </pre>
+                  )}
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }

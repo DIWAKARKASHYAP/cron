@@ -1,6 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AlertCircle, Clock, Globe, Save, Sparkles, X } from 'lucide-react';
+import { Button } from './ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+import { Switch } from './ui/switch';
+import { Textarea } from './ui/textarea';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DEFAULT_TIMEZONE = 'Asia/Kolkata';
@@ -157,149 +171,188 @@ export default function JobForm({ editingJob, onSave, onCancelEdit, isSubmitting
   }
 
   return (
-    <section className="card">
-      <div className="card-header">
-        <div>
-          <h2>{editingJob ? `Edit Job: ${editingJob.name}` : 'Schedule New API Job'}</h2>
-          <p className="muted">
+    <Card className="border-border/80">
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <CardTitle className="flex items-center gap-2 text-xl">
+            <Sparkles className="h-5 w-5 text-blue-400" />
+            {editingJob ? `Edit Job: ${editingJob.name}` : 'Create Scheduled API Job'}
+          </CardTitle>
+          <CardDescription>
             Jobs run daily at the selected time in their configured timezone on the backend.
-          </p>
+          </CardDescription>
         </div>
+
         {editingJob && (
-          <button
+          <Button
             type="button"
-            className="btn btn-secondary"
+            variant="outline"
+            size="sm"
             onClick={onCancelEdit}
             disabled={isSubmitting}
           >
+            <X className="h-4 w-4" />
             Cancel Edit
-          </button>
+          </Button>
         )}
-      </div>
+      </CardHeader>
 
-      {validationError && (
-        <div className="alert alert-error" role="alert">
-          {validationError}
-        </div>
-      )}
-
-      <form className="job-form" onSubmit={handleSubmit}>
-        <div className="form-grid">
-          <div className="form-field">
-            <label htmlFor="job-name">Job Name</label>
-            <input
-              id="job-name"
-              type="text"
-              placeholder="e.g. Daily Health Check"
-              value={form.name}
-              onChange={(e) => handleChange('name', e.target.value)}
-              required
-            />
+      <CardContent>
+        {validationError && (
+          <div
+            role="alert"
+            className="mb-5 flex items-center gap-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+            <span>{validationError}</span>
           </div>
+        )}
 
-          <div className="form-field">
-            <label htmlFor="job-method">HTTP Method</label>
-            <select
-              id="job-method"
-              value={form.method}
-              onChange={(e) => handleChange('method', e.target.value)}
-            >
-              {HTTP_METHODS.map((method) => (
-                <option key={method} value={method}>
-                  {method}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-field form-field-wide">
-            <label htmlFor="job-url">API Endpoint URL</label>
-            <input
-              id="job-url"
-              type="url"
-              placeholder="https://jsonplaceholder.typicode.com/posts/1"
-              value={form.url}
-              onChange={(e) => handleChange('url', e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="job-time">Daily Time (24h)</label>
-            <div className="time-input-row">
-              <input
-                id="job-time"
-                type="time"
-                step="60"
-                value={form.time}
-                onChange={(e) => handleChange('time', e.target.value)}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="job-name">Job Name</Label>
+              <Input
+                id="job-name"
+                type="text"
+                placeholder="e.g. Daily Health Check"
+                value={form.name}
+                onChange={(e) => handleChange('name', e.target.value)}
                 required
               />
-              <span className="time-chip">{form.time || '--:--'}</span>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="job-method">HTTP Method</Label>
+              <Select
+                value={form.method}
+                onValueChange={(value) => handleChange('method', value)}
+              >
+                <SelectTrigger id="job-method">
+                  <SelectValue placeholder="Select HTTP method" />
+                </SelectTrigger>
+                <SelectContent>
+                  {HTTP_METHODS.map((method) => (
+                    <SelectItem key={method} value={method}>
+                      {method}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="job-url">API Endpoint URL</Label>
+              <Input
+                id="job-url"
+                type="url"
+                placeholder="https://jsonplaceholder.typicode.com/posts/1"
+                value={form.url}
+                onChange={(e) => handleChange('url', e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="job-time">Daily Time (24h)</Label>
+              <div className="flex items-center gap-2.5">
+                <div className="relative flex-1">
+                  <Input
+                    id="job-time"
+                    type="time"
+                    step="60"
+                    value={form.time}
+                    onChange={(e) => handleChange('time', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-secondary/70 px-3 font-mono text-sm text-foreground">
+                  <Clock className="h-3.5 w-3.5 text-blue-400" />
+                  <span>{form.time || '--:--'}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="job-timezone">Timezone</Label>
+              <div className="relative">
+                <Globe className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="job-timezone"
+                  type="text"
+                  list="timezone-options"
+                  className="pl-9"
+                  value={form.timezone}
+                  onChange={(e) => handleChange('timezone', e.target.value)}
+                  placeholder={DEFAULT_TIMEZONE}
+                  required
+                />
+              </div>
+              <datalist id="timezone-options">
+                {COMMON_TIMEZONES.map((tz) => (
+                  <option key={tz} value={tz} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl border border-border/70 bg-background/40 px-4 py-3 md:col-span-2">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium text-foreground">Schedule Enabled</p>
+                <p className="text-xs text-muted-foreground">
+                  When active, the backend cron runner triggers this endpoint daily.
+                </p>
+              </div>
+              <Switch
+                id="job-enabled"
+                aria-label="Enable schedule"
+                checked={form.enabled}
+                onCheckedChange={(checked) => handleChange('enabled', checked)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="job-headers">Headers (JSON Object)</Label>
+              <Textarea
+                id="job-headers"
+                rows={4}
+                spellCheck={false}
+                value={form.headersText}
+                onChange={(e) => handleChange('headersText', e.target.value)}
+                placeholder='{"Accept": "application/json"}'
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="job-body">Request Body (JSON, optional)</Label>
+              <Textarea
+                id="job-body"
+                rows={4}
+                spellCheck={false}
+                value={form.bodyText}
+                onChange={(e) => handleChange('bodyText', e.target.value)}
+                placeholder='{"key": "value"}'
+              />
             </div>
           </div>
 
-          <div className="form-field">
-            <label htmlFor="job-timezone">Timezone</label>
-            <input
-              id="job-timezone"
-              type="text"
-              list="timezone-options"
-              value={form.timezone}
-              onChange={(e) => handleChange('timezone', e.target.value)}
-              placeholder={DEFAULT_TIMEZONE}
-              required
-            />
-            <datalist id="timezone-options">
-              {COMMON_TIMEZONES.map((tz) => (
-                <option key={tz} value={tz} />
-              ))}
-            </datalist>
+          <div className="flex items-center justify-end gap-3 border-t border-border/60 pt-4">
+            {editingJob && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={onCancelEdit}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" size="lg" disabled={isSubmitting}>
+              <Save className="h-4 w-4" />
+              {isSubmitting ? 'Saving...' : editingJob ? 'Update Scheduled Job' : 'Create Scheduled Job'}
+            </Button>
           </div>
-
-          <div className="form-field form-field-checkbox">
-            <label className="checkbox-label" htmlFor="job-enabled">
-              <input
-                id="job-enabled"
-                type="checkbox"
-                checked={form.enabled}
-                onChange={(e) => handleChange('enabled', e.target.checked)}
-              />
-              <span>Enabled (active in daily cron schedule)</span>
-            </label>
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="job-headers">Headers (JSON Object)</label>
-            <textarea
-              id="job-headers"
-              rows={4}
-              spellCheck={false}
-              value={form.headersText}
-              onChange={(e) => handleChange('headersText', e.target.value)}
-              placeholder='{"Accept": "application/json"}'
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="job-body">Request Body (JSON, optional)</label>
-            <textarea
-              id="job-body"
-              rows={4}
-              spellCheck={false}
-              value={form.bodyText}
-              onChange={(e) => handleChange('bodyText', e.target.value)}
-              placeholder='{"key": "value"}'
-            />
-          </div>
-        </div>
-
-        <div className="form-actions">
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : editingJob ? 'Update Job' : 'Create Scheduled Job'}
-          </button>
-        </div>
-      </form>
-    </section>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
